@@ -165,8 +165,17 @@ function decodeParams(params: Record<string, unknown>): Record<string, unknown> 
   );
 }
 
-function resolvePathname(segments: readonly string[], params: Record<string, unknown>) {
-  const resolvedSegments = segments
+export function getFocusedPathSegments(state: NavigationState): string[] {
+  const route = state.routes[state.index];
+  if (route?.name !== INTERNAL_SLOT_NAME) {
+    return [];
+  }
+  const { segments, params } = collectRouteState(route.state);
+  return resolvePathSegments(segments, decodeParams(params)).flatMap(({ parts }) => parts);
+}
+
+function resolvePathSegments(segments: readonly string[], params: Record<string, unknown>) {
+  return segments
     .filter((segment) => !(segment.startsWith('(') && segment.endsWith(')')))
     .map((segment): { parts: string[]; paramName?: string } => {
       if (segment === '+not-found') {
@@ -213,7 +222,10 @@ function resolvePathname(segments: readonly string[], params: Record<string, unk
         return { parts: [segment] };
       }
     });
+}
 
+function resolvePathname(segments: readonly string[], params: Record<string, unknown>) {
+  const resolvedSegments = resolvePathSegments(segments, params);
   const pathname = '/' + resolvedSegments.flatMap(({ parts }) => parts).join('/');
   const pathParams = new Set(
     resolvedSegments
