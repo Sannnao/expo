@@ -15,6 +15,7 @@ let package = Package(
   dependencies: [
     .package(path: "../ExpoModulesCoreHeaders"),
     .package(path: "../EXUpdatesInterfaceHeaders"),
+    .package(path: "../ExpoObserveInterfaceHeaders"),
     .package(path: "../EASClientHeaders"),
     .package(path: "../EXManifestsHeaders"),
     .package(path: "../EXStructuredHeadersHeaders"),
@@ -28,6 +29,7 @@ let package = Package(
         "EXUpdatesObjC",
         .product(name: "ExpoModulesCoreHeaders", package: "ExpoModulesCoreHeaders"),
         .product(name: "EXUpdatesInterfaceHeaders", package: "EXUpdatesInterfaceHeaders"),
+        .product(name: "ExpoObserveInterfaceHeaders", package: "ExpoObserveInterfaceHeaders"),
         .product(name: "EASClientHeaders", package: "EASClientHeaders"),
         .product(name: "EXManifestsHeaders", package: "EXManifestsHeaders"),
         .product(name: "EXStructuredHeadersHeaders", package: "EXStructuredHeadersHeaders"),
