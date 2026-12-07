@@ -3,6 +3,7 @@ import { expect, type TestFixtures } from 'e2e';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import appConfig from '../app.json';
 import {
   eas,
   events,
@@ -611,8 +612,20 @@ test('Sends an uncaught fatal JS error', { timeout: 270_000 }, async ({ app, dev
   const { runId, open } = await start(fixture, 'fatal-js');
   await run(fixture);
   const { sessionId } = await marker(runId);
-  await fixture.screen.getByTestId('observe-e2e-fatal').tap();
   const { client, selection } = device.unstable_raw;
+  const androidPackage = appConfig.expo.android.package;
+  try {
+    await screen.getByTestId('observe-e2e-fatal').tap();
+  } catch (error) {
+    // The local Android driver can report the expected app exit as a tap failure.
+    if (
+      selection.platform !== 'android' ||
+      !(error instanceof Error) ||
+      !error.message.includes(`left ${androidPackage} and foregrounded `)
+    ) {
+      throw error;
+    }
+  }
   if (selection.platform === 'ios') {
     // The device can read application state after a crash, when the UI cannot be inspected.
     await expect
@@ -621,12 +634,20 @@ test('Sends an uncaught fatal JS error', { timeout: 270_000 }, async ({ app, dev
         return state.platform === 'ios' ? state.state : undefined;
       })
       .toBe('notRunning');
+    await device.closeApp();
   } else {
-    await expect(screen.getByTestId('observe-e2e-fatal')).not.toBeVisible();
+    await expect
+      .poll(
+        async () => {
+          const state = await client.command.appState(selection);
+          return state.platform === 'android' && state.package !== androidPackage;
+        },
+        { timeout: 15_000 }
+      )
+      .toBe(true);
     const closeCrashDialog = screen.getByTestId('android:id/aerr_close');
     if (await closeCrashDialog.isVisible()) await closeCrashDialog.tap();
   }
-  await device.closeApp();
   await app.open();
   await open('restarted');
   await run(fixture);
