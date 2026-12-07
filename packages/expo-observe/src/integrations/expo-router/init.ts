@@ -63,8 +63,10 @@ export function initListeners(
           if (entry.detail.actionType === 'PRELOAD') break;
           const startTime = enqueueTime ?? entry.startTime;
           storage.pendingActions.push({ actionType: entry.detail.actionType, startTime });
-          // Navigations before the first screen is focused are part of app launch.
-          if (storage.hasRecordedInitialTtr) blockingTime?.start(startTime);
+          // Reconciliation can follow a page focus while its blocking time window is still open.
+          if (storage.hasRecordedInitialTtr && entry.detail.actionType !== 'ROUTE_NAMES_CHANGED') {
+            blockingTime?.start(startTime);
+          }
           break;
         }
         case 'expo-router:page-preloaded':

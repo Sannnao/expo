@@ -581,6 +581,14 @@ describe('navigation total blocking time', () => {
     expect(lastBlockingTime().start.mock.calls).toEqual([[1000], [1300]]);
   });
 
+  it('keeps the tbt window when a mounting navigator reconciles its route names', () => {
+    dispatch(events, 'PUSH', 1000);
+    focus(events, 'b', undefined, 1100);
+    dispatch(events, 'ROUTE_NAMES_CHANGED', 1200);
+
+    expect(lastBlockingTime().start.mock.calls).toEqual([[1000]]);
+  });
+
   it('links the tbt metric at the focus mark time', async () => {
     dispatch(events, 'NAVIGATE', 1000);
     focus(events, 'b', undefined, 1250);
